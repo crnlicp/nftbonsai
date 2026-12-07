@@ -597,11 +597,9 @@ The checked-in local environment uses hosted `https://id.ai` authentication and
 ```bash
 # On initial setup, download the current compatible network launcher.
 npm exec -- icp network update
-npm exec -- icp network start -d
-npm exec -- icp network status -e local --json
-
-# First deployment installs; subsequent deployments upgrade existing canisters.
-npm exec -- icp deploy -e local
+# From the repo root: starts the network on the first free port from 8000,
+# deploys (install first, upgrade after) and writes docs/local-urls.md.
+npm run deploy:local
 npm exec -- icp canister status market -e local
 npm exec -- icp canister status icrc7 -e local
 npm exec -- icp canister status app -e local
@@ -609,7 +607,7 @@ npm exec -- icp canister call market paymentInfo '()' -e local --query
 ```
 
 Expect `mock = true`. `configured = false` is normal for local mock mode.
-Open **http://app.local.localhost:8765/mint**, sign in through `https://id.ai`
+Open the **Mint** URL from `docs/local-urls.md`, sign in through `https://id.ai`
 with your Internet Identity, and create a purchase. Mock mode automatically
 simulates payment and mints; no Paw payment link is generated.
 

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { chromium } from "playwright";
+import { appOrigin } from "./local.mjs";
 
 // Rasterizes a tree card: inline scene + tree layers, and the canonical SVG shown by the final <img>.
 const inspect = (elements) => elements.map((element) => {
@@ -31,7 +32,7 @@ const inspect = (elements) => elements.map((element) => {
 test("canonical pixel trees grow together without outlines, end as the NFT SVG, and respect reduced motion", async () => {
   const browser = await chromium.launch();
   try {
-    const origin = process.env.LANDING_TEST_ORIGIN ?? "http://app.local.localhost:8765";
+    const origin = process.env.LANDING_TEST_ORIGIN ?? appOrigin();
     // Inspect frame 0 on a second page so pausing cannot skew this page's timing.
     const frame = await browser.newPage();
     await frame.goto(origin);

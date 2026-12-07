@@ -1,8 +1,6 @@
 networks:
   - name: local
     mode: managed
-    gateway:
-      port: 8765
 
 environments:
   - name: local
@@ -13,6 +11,14 @@ environments:
       market:
         environment_variables:
           MOCK_PAYMENTS: "1"
+  # Local, non-mock backend for Paw sandbox tests (sk_sandbox_ key, sandbox=true).
+  - name: sandbox
+    network: local
+    canisters: [icrc7, market, app]
+    settings:
+      market:
+        environment_variables:
+          MOCK_PAYMENTS: "0"
   - name: ic
     network: ic
     canisters: [icrc7, market, app]

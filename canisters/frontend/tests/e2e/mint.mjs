@@ -2,10 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { chromium } from "playwright";
 import { createAuthContext, signInWithPasskey } from "./identity.mjs";
+import { appOrigin } from "./local.mjs";
 
 // Requires the local network with MOCK_PAYMENTS=1, where a purchase is paid and minted without checkout.
 test("a freshly minted bonsai grows once on the Mint page; past mints stay static and are not the default view", { timeout: 120_000 }, async () => {
-  const origin = process.env.MINT_TEST_ORIGIN ?? "http://app.local.localhost:8765";
+  const origin = process.env.MINT_TEST_ORIGIN ?? appOrigin();
   const browser = await chromium.launch();
   try {
     const context = await createAuthContext(browser);

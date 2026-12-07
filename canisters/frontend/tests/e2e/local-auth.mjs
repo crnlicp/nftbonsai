@@ -6,7 +6,7 @@ import { chromium } from "playwright";
 import { createAuthContext, signInWithPasskey } from "./identity.mjs";
 
 async function checkLocalAuth(hostname) {
-  const network = JSON.parse(execFileSync("node_modules/.bin/icp", ["network", "status", "-e", "local", "--json"], { encoding: "utf8" }));
+  const network = JSON.parse(execFileSync(new URL("../../../backend/node_modules/.bin/icp", import.meta.url).pathname, ["network", "status", "-e", "local", "--json"], { encoding: "utf8" }));
   const ids = JSON.parse(await readFile(new URL("../../../../.icp/cache/mappings/local.ids.json", import.meta.url), "utf8"));
   const origin = new URL(network.gateway_url);
   origin.hostname = hostname === "alias" ? "app.local.localhost" : `${ids.app}.localhost`;

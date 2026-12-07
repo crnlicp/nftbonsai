@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 import { test } from "node:test";
 import { chromium } from "playwright";
 import { createAuthContext, signInWithPasskey } from "./identity.mjs";
+import { appOrigin } from "./local.mjs";
 
 // Requires the local network with the ICP ledger; the DEV identity holds local test ICP.
 const funder = process.env.FUND_IDENTITY ?? "DEV";
@@ -14,7 +15,7 @@ const icp = (...args) => execFileSync(new URL("../../../backend/node_modules/.bi
 const fund = (principal, amount) => icp("token", "transfer", amount, principal, "-n", "local", "--quiet");
 
 test("wallet shows, receives and sends ICP; Mint pays with ICP and mints the chosen tier", { timeout: 180_000 }, async () => {
-  const origin = process.env.MINT_TEST_ORIGIN ?? "http://app.local.localhost:8765";
+  const origin = process.env.MINT_TEST_ORIGIN ?? appOrigin();
   const browser = await chromium.launch();
   try {
     const context = await createAuthContext(browser);
