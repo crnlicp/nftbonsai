@@ -1,6 +1,8 @@
 import Json "mo:json";
 import Text "mo:core/Text";
 import Nat "mo:core/Nat";
+import Nat32 "mo:core/Nat32";
+import Char "mo:core/Char";
 import Float "mo:core/Float";
 import Int "mo:core/Int";
 import Iter "mo:core/Iter";
@@ -29,27 +31,41 @@ module {
   public func text(value : Json.Json, name : Text) : ?Text {
     switch (field(value, name)) { case (?#string t) ?t; case _ null };
   };
-  public func decimal(value : Json.Json, name : Text) : ?Nat {
+  // Whole cents, rounded: Paw may send 49, 49.0, "49.00" or a float with binary noise.
+  public func cents(value : Json.Json, name : Text) : ?Nat {
     switch (field(value, name)) {
-      case (?#number(#int n)) { if (n >= 0) ?Int.abs(n) else null };
+      case (?#number(#int n)) { if (n >= 0) ?(Int.abs(n) * 100) else null };
       case (?#number(#float f)) {
-        if (f < 0 or f > 700 or f != Float.floor(f)) null else ?Int.abs(f.toInt());
+        if (f < 0 or f > 1e9) null else ?Int.abs(Float.nearest(f * 100).toInt());
       };
       case (?#string s) {
-        let parts = s.split(#char '.').toArray();
-        if (parts.size() == 1) Nat.fromText(s)
-        else if (parts.size() == 2 and parts[1].size() > 0 and parts[1].chars().all(func c = c == '0')) Nat.fromText(parts[0])
-        else null;
+        let parts = s.trim(#char ' ').split(#char '.').toArray();
+        if (parts.size() == 0 or parts.size() > 2 or parts[0].size() == 0) return null;
+        let ?whole = Nat.fromText(parts[0]) else return null;
+        if (parts.size() == 1) return ?(whole * 100);
+        if (parts[1].size() == 0 or not parts[1].chars().all(func c = c >= '0' and c <= '9')) return null;
+        let digits = Iter.toArray(parts[1].chars());
+        let d = func(i : Nat) : Nat = if (i < digits.size()) Nat32.toNat(Char.toNat32(digits[i]) - 48) else 0;
+        ?(whole * 100 + d(0) * 10 + d(1) + (if (d(2) >= 5) 1 else 0));
       };
       case _ null;
     };
+  };
+  public func decimal(value : Json.Json, name : Text) : ?Nat {
+    switch (cents(value, name)) { case (?c) if (c % 100 == 0) ?(c / 100) else null; case null null };
+  };
+  func raw(value : Json.Json, name : Text) : Text {
+    let t = switch (field(value, name)) { case (?v) Json.stringify(v, null); case null "missing" };
+    if (t.size() > 40) "too long" else t;
   };
   public func decode(value : Json.Json) : Result.Result<Invoice, Text> {
     let ?id = text(value, "order_id") else return #err("invoice missing order_id");
     if (id.size() != 24 or not id.chars().all(func c = (c >= '0' and c <= '9') or (c >= 'a' and c <= 'f'))) return #err("invalid Paw invoice ID");
     let ?intent = text(value, "extra") else return #err("invoice missing intent");
     let ?currency = text(value, "fiat_currency") else return #err("invoice missing fiat_currency");
-    let ?amount = decimal(value, "initial_fiat_amount") else return #err("invalid initial_fiat_amount");
+    // initial_fiat_amount is the invoice's original price; fall back to fiat_amount only when Paw omits it.
+    let amountField = switch (field(value, "initial_fiat_amount")) { case (null or ?#null_) "fiat_amount"; case _ "initial_fiat_amount" };
+    let ?amount = decimal(value, amountField) else return #err("invalid " # amountField # ": " # raw(value, amountField));
     let ?billing = text(value, "billing_type") else return #err("invoice missing billing_type");
     let ?status = text(value, "status") else return #err("invoice missing status");
     let sandbox = switch (field(value, "sandbox")) {

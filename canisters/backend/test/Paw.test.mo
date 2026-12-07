@@ -35,3 +35,14 @@ assert Paw.text(parsedBody, "on_paid_url") == ?"https://example.test/mint";
 let #ok escaped = Json.parse("{\"message\":\"quoted \\\"string\\\"\",\"amount\":\"50.00\"}") else { assert false; loop {} };
 assert Paw.text(escaped, "message") == ?"quoted \"string\"";
 assert Paw.decimal(escaped, "amount") == ?50;
+
+let #ok amounts = Json.parse("{\"a\":49.0,\"b\":\"49.00\",\"c\":999.00,\"d\":49.5,\"e\":\"98.999999\",\"f\":\"x\",\"g\":0.1}") else { assert false; loop {} };
+assert Paw.decimal(amounts, "a") == ?49;
+assert Paw.decimal(amounts, "b") == ?49;
+assert Paw.decimal(amounts, "c") == ?999;
+assert Paw.decimal(amounts, "d") == null;
+assert Paw.decimal(amounts, "e") == ?99;
+assert Paw.decimal(amounts, "f") == null;
+assert Paw.cents(amounts, "g") == ?10;
+let noInitial = "{\"ok\": true, \"result\": {\"order_id\":\"0123456789abcdef01234567\", \"extra\":\"bonsai-1\", \"fiat_currency\":\"EUR\", \"initial_fiat_amount\":null, \"fiat_amount\":\"50.00\", \"billing_type\":\"STATIC\", \"status\":\"created\"}}";
+switch (Paw.parse(noInitial)) { case (#ok i) assert i.amount == 50; case _ assert false };

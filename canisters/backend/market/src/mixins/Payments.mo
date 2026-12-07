@@ -285,6 +285,8 @@ mixin (state : Types.State, mock : Bool, self : Principal, captureReference : Ty
       switch (result) {
         case (#err e) {
           save({ p with fulfillment = #review; lastError = ?e; updatedAt = Time.now() });
+          // e is only a status code or parse error (never the key or body), so it is safe to log for operators.
+          Debug.print("purchase " # id # " creation error: " # e);
           problem(id, "Invoice creation needs reconciliation; do not pay another invoice");
           #err(#rejected("Creation outcome needs reconciliation. Your purchase is saved; refresh its status."));
         };
@@ -523,7 +525,8 @@ mixin (state : Types.State, mock : Bool, self : Principal, captureReference : Ty
     let ?p = state.purchases.get(id) else return #err(#rejected("Purchase not found"));
     if (p.caller != caller and not caller.isController()) return #err(#rejected("Not your purchase"));
     if (p.fulfillment == #minted or p.fulfillment == #closed) return #ok p;
-    if (Time.now() < p.nextCheck and not caller.isController()) return #err(#rejected("Next status check is not due yet"));
+    // Owners may check once per 10 s (paid outcall); earlier calls just report the saved state.
+    if (Time.now() < p.updatedAt + 10_000_000_000 and not caller.isController()) return #ok p;
     await process(id);
     #ok(state.purchases.get(id) ?? p);
   };

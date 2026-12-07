@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuthContext } from "../components/AuthProvider";
 import { backendActor, icrc7Actor } from "../lib/actors";
 import { MysteryPot } from "../components/MysteryPot";
@@ -92,6 +92,28 @@ export function Mint() {
   const [lookupAttempt, setLookupAttempt] = useState(0);
   const [mode, setMode] = useState("Loading checkout configuration");
   const record = purchases.find((p) => p.id === selected);
+  const potRef = useRef<HTMLElement>(null);
+  const scrolledFor = useRef<string>();
+  // Lock the payment form while a call runs or the selected purchase still waits for payment or minting.
+  const waiting = !!record && ["creating", "awaiting", "paid", "minting"].includes(record.fulfillment);
+  const locked = busy || waiting;
+  // Mirrors the backend's 10 s per-purchase limit on manual status checks.
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    if (!record || ["minted", "closed"].includes(record.fulfillment)) return;
+    setNow(Date.now());
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [record?.id, record?.fulfillment, record?.updatedAt]);
+  const checkIn = record ? Math.max(0, Math.ceil((Number(record.updatedAt / 1_000_000n) + 10_000 - now) / 1000)) : 0;
+  const paymentDone = !!record && ["paid", "minting", "minted"].includes(record.fulfillment);
+
+  // On mobile the payment card sits above the pot, so bring the pot into view once payment lands.
+  useEffect(() => {
+    if (!paymentDone || !record || scrolledFor.current === record.id) return;
+    scrolledFor.current = record.id;
+    if (window.matchMedia("(max-width: 767px)").matches) potRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [paymentDone, record?.id]);
 
   useEffect(() => {
     setPurchases([]);
@@ -274,7 +296,7 @@ export function Mint() {
 
   return (
     <div className="grid gap-8 md:grid-cols-[1fr_380px]">
-      <section className="glass-strong flex min-h-[480px] flex-col items-center justify-center p-6">
+      <section ref={potRef} className="glass-strong flex min-h-[480px] scroll-mt-24 flex-col items-center justify-center p-6">
         {minted ? <div className="w-full max-w-[340px] text-center">
           <h2 className="mb-3">Your bonsai #{minted.id.toString()}</h2>
           {mintedGrowth && growingId === record?.id
@@ -290,7 +312,7 @@ export function Mint() {
         </div> : <MysteryPot tier={record && record.nftId === undefined && record.fulfillment !== "closed" ? Number(record.tier) : tier}
           brewing={busy || !!record && !["minted", "closed", "review"].includes(record.fulfillment)} />}
       </section>
-      <section className="space-y-5">
+      <section className="order-first space-y-5 md:order-none">
         <div className="glass p-6">
           <h1 className="font-display text-2xl">Mint your bonsai</h1>
           <p className="my-3 text-sm text-slate-300">{mode}</p>
@@ -300,7 +322,7 @@ export function Mint() {
               { id: "token", title: `$${symbol}`, note: token ? "2× luck" : "soon", enabled: !!token },
               { id: "card", title: "Card", note: "via Paw", enabled: cardReady },
             ] as const).map((o) => (
-              <button key={o.id} type="button" role="radio" aria-checked={payWith === o.id} disabled={!o.enabled || busy}
+              <button key={o.id} type="button" role="radio" aria-checked={payWith === o.id} disabled={!o.enabled || locked}
                 data-testid={`pay-${o.id}`} onClick={() => choose(o.id)}
                 className={`rounded-xl px-2 py-2 text-center transition disabled:cursor-not-allowed disabled:opacity-40 ${payWith === o.id
                   ? "bg-white/15 text-slate-50 shadow-inner ring-1 ring-white/25" : "text-slate-300 hover:bg-white/10"}`}>
@@ -314,7 +336,7 @@ export function Mint() {
             ))}
           </div>
           {ready
-            ? <PricePicker key={payWith} anchors={anchors} value={amount} onChange={setAmount} unit={unit} disabled={busy} />
+            ? <PricePicker key={payWith} anchors={anchors} value={amount} onChange={setAmount} unit={unit} disabled={locked} />
             : <p className="text-sm text-slate-400">Loading prices…</p>}
           <p className="mt-2 text-xs text-slate-400">
             {payWith === "token" ? <><span className="text-amber-200">{TOKEN_LUCKY_ODDS}</span> bonsai paid in ${symbol} bloom one tier higher (double luck).</>
@@ -326,9 +348,9 @@ export function Mint() {
               ? <> · <a href={soonTokenUrl(market)} target="_blank" rel="noopener noreferrer" className="underline">get ${symbol} on Soon ↗</a></>
               : <> · <a href="/wallet" className="underline">top up</a></>)}
           </p>}
-          <button disabled={busy || !ready || lowBalance || (payWith === "card" && !cardReady) || (payWith === "token" && !token)} onClick={create}
+          <button disabled={locked || !ready || lowBalance || (payWith === "card" && !cardReady) || (payWith === "token" && !token)} onClick={create}
             className={`btn-primary w-full justify-center ${payWith === "card" ? "mt-4" : ""}`}>
-            {busy ? (stage ?? "Working…") : !ready ? "Loading…" : payWith === "card"
+            {busy ? (stage ?? "Working…") : waiting ? "Waiting for payment…" : !ready ? "Loading…" : payWith === "card"
               ? `Pay ${formatAmount(amount, unit)} by card` : `Pay ${formatAmount(amount, unit)}`}
           </button>
           {payWith === "card" && <p className="mt-3 text-xs text-slate-400">Card via PawPayments (USDC checkout). Card fees extra.</p>}
@@ -347,9 +369,11 @@ export function Mint() {
           {record.checkoutUrl && record.fulfillment !== "minted" && record.fulfillment !== "closed" &&
             <a href={record.checkoutUrl} target="_blank" rel="noopener noreferrer" className="btn-primary justify-center">Open / reopen secure checkout</a>}
           {!["minted", "closed"].includes(record.fulfillment) &&
-            <button onClick={refresh} disabled={busy} className="btn-ghost">Check status / retry fulfillment</button>}
+            <button onClick={refresh} disabled={busy || checkIn > 0} className="btn-ghost">
+              {checkIn > 0 ? `Check status again in ${checkIn}s` : "Check status / retry fulfillment"}</button>}
           {record.nftId !== undefined && !minted &&
             <button onClick={() => setLookupAttempt((n) => n + 1)} className="btn-ghost">Retry NFT lookup</button>}
+          {waiting && !busy && <button onClick={() => { setSelected(null); setGrowingId(null); }} className="btn-ghost">Start a new purchase</button>}
           {record.method === Method.paw && <p className="text-xs text-slate-400">You can safely leave this page. Do not pay a second invoice to retry minting.</p>}
         </div>}
         {purchases.length > 0 && <div className="glass p-5">
