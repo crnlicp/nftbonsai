@@ -229,7 +229,8 @@ mixin (state : Types.State, mock : Bool, self : Principal, captureReference : Ty
       let response = await Call.httpRequest({
         url = "https://api.pawpayments.com/api/v2/" # path;
         method = if (body == null) #get else #post;
-        max_response_bytes = ?64_000;
+        // Response size drives the outcall price; one invoice is a few KB, only the reconciliation list needs more.
+        max_response_bytes = ?(if (path.startsWith(#text "invoices?")) 64_000 else 16_000);
         headers = [
           { name = "Content-Type"; value = "application/json" },
           { name = "Accept"; value = "application/json" },
@@ -263,7 +264,27 @@ mixin (state : Types.State, mock : Bool, self : Principal, captureReference : Ty
     };
   };
 
+  // One unpaid card checkout per buyer, so the shown purchase always matches the checkout Paw shows.
+  // A stale one is checked first, so an invoice that just expired at Paw doesn't block the next purchase.
+  func openCheckout(caller : Principal) : async ?Text {
+    for (p in state.purchases.values().toArray().values()) {
+      if (p.caller == caller and p.method == #paw and p.fulfillment == #awaiting and state.pending.contains(p.id)) {
+        if (not mock and Time.now() >= p.updatedAt + 10_000_000_000) await process(p.id);
+        switch (state.purchases.get(p.id)) {
+          case (?latest) if (latest.fulfillment == #awaiting) return ?p.id;
+          case null {};
+        };
+      };
+    };
+    null;
+  };
+
   public shared ({ caller }) func createPurchase(eur : Nat) : async Result.Result<Types.Purchase, Types.PaymentError> {
+    if (caller.isAnonymous()) return #err(#unauthorized);
+    switch (await openCheckout(caller)) {
+      case (?id) return #err(#rejected("Checkout " # id # " is still open. Pay it or wait until it expires, then start a new card purchase."));
+      case null {};
+    };
     switch (admit(caller)) { case (?e) return #err e; case null {} };
     if (not Tiers.valid(eur)) return #err(#rejected("Choose a price from €" # Tiers.MIN_EUR.toText() # " to €" # Tiers.MAX_EUR.toText()));
     if (not mock and state.apiKey == "") return #err(#rejected("Paw checkout is not configured"));

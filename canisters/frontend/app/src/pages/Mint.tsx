@@ -97,6 +97,9 @@ export function Mint() {
   // Lock the payment form while a call runs or the selected purchase still waits for payment or minting.
   const waiting = !!record && ["creating", "awaiting", "paid", "minting"].includes(record.fulfillment);
   const locked = busy || waiting;
+  // The backend allows one unpaid card checkout at a time; point to it instead of letting a new one fail.
+  const openCheckout = purchases.find((p) => p.method === Method.paw && p.fulfillment === "awaiting");
+  const cardBlocked = payWith === "card" && !!openCheckout && !waiting;
   // Mirrors the backend's 10 s per-purchase limit on manual status checks.
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
@@ -253,8 +256,10 @@ export function Mint() {
         : await actor.createPurchase(BigInt(amount));
       if (result.__kind__ === "err") {
         const saved = await actor.getMyPurchases();
+        // Only jump to a purchase this attempt created; otherwise the panel would show an older order.
+        const created = saved.find((p) => !purchases.some((known) => known.id === p.id));
         setPurchases(saved);
-        setSelected(saved[0]?.id ?? null);
+        if (created) setSelected(created.id);
         throw new Error(paymentMessage(result.err));
       }
       const principal = identity.getPrincipal().toText();
@@ -350,7 +355,11 @@ export function Mint() {
               ? <> · <a href={soonTokenUrl(market)} target="_blank" rel="noopener noreferrer" className="underline">get ${symbol} on Soon ↗</a></>
               : <> · <a href="/wallet" className="underline">top up</a></>)}
           </p>}
-          <button disabled={locked || !ready || lowBalance || (payWith === "card" && !cardReady) || (payWith === "token" && !token)} onClick={create}
+          {cardBlocked && <p className="mb-3 text-sm text-amber-200">
+            Checkout {openCheckout.id} is still open. Pay it or wait until it expires to start a new card purchase.{" "}
+            <button type="button" className="underline" onClick={() => { setSelected(openCheckout.id); setGrowingId(null); }}>Show it</button>
+          </p>}
+          <button disabled={locked || cardBlocked || !ready || lowBalance || (payWith === "card" && !cardReady) || (payWith === "token" && !token)} onClick={create}
             className={`btn-primary w-full justify-center ${payWith === "card" ? "mt-4" : ""}`}>
             {busy ? (stage ?? "Working…") : waiting ? "Waiting for payment…" : !ready ? "Loading…" : payWith === "card"
               ? `Pay ${formatAmount(amount, unit)} by card` : `Pay ${formatAmount(amount, unit)}`}
