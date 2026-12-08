@@ -1,41 +1,40 @@
 // Version: 4.0.0
-type Account__326311044 = {owner : Principal; subaccount : ?Blob};
-type Account__733831740 = {owner : Principal; subaccount : ?Blob};
-type ApprovalRecord__99589293 =
-  {createdAt : Nat64; expiresAt : ?Nat64; spender : Account__326311044};
-type Approval__739454996 =
-  {createdAt : Nat64; expiresAt : ?Nat64; spender : Account__733831740};
-type Artwork__311224520 =
+type Account__731746325 = {owner : Principal; subaccount : ?Blob};
+type Account__878120381 = {owner : Principal; subaccount : ?Blob};
+type ApprovalRecord__358672803 =
+  {createdAt : Nat64; expiresAt : ?Nat64; spender : Account__731746325};
+type Approval__64484402 =
+  {createdAt : Nat64; expiresAt : ?Nat64; spender : Account__878120381};
+type Artwork__656494916 =
   {
     attempt : Nat;
-    pads : [Pad__1061117395];
-    pixelHash : Blob;
-    pixels : Blob;
-    seed : Blob;
-    silhouette : Blob;
-    silhouetteHash : Blob;
-    skeleton : [Segment__22677209];
-    svg : Text;
-    traits : BonsaiTraits__730500116;
-    version : Nat
-  };
-type Artwork__721564639 =
-  {
-    attempt : Nat;
-    pads : [{center : Point__960723337; rx : Int; ry : Int}];
+    pads : [{center : Point__1065899498; rx : Int; ry : Int}];
     pixelHash : Blob;
     pixels : Blob;
     seed : Blob;
     silhouette : Blob;
     silhouetteHash : Blob;
     skeleton :
-      [{end : Point__960723337; start : Point__960723337; width : Int}];
+      [{end : Point__1065899498; start : Point__1065899498; width : Int}];
     svg : Text;
-    traits : Traits__969076043;
+    traits : Traits__596820765;
     version : Nat
   };
-type BonsaiTraits__346693618 = BonsaiTraits__730500116;
-type BonsaiTraits__730500116 =
+type Artwork__913915965 =
+  {
+    attempt : Nat;
+    pads : [Pad__342747429];
+    pixelHash : Blob;
+    pixels : Blob;
+    seed : Blob;
+    silhouette : Blob;
+    silhouetteHash : Blob;
+    skeleton : [Segment__342024592];
+    svg : Text;
+    traits : BonsaiTraits__1047846596;
+    version : Nat
+  };
+type BonsaiTraits__1047846596 =
   {
     branchCount : Nat8;
     ground : Nat8;
@@ -51,6 +50,7 @@ type BonsaiTraits__730500116 =
     trunkStyle : Nat8;
     trunkThick : Nat8
   };
+type BonsaiTraits__284726926 = BonsaiTraits__1047846596;
 type Data__44217153<K, V> = {var count : Nat__227979830; kvs : [var ?(K, V)]};
 type Hash__513986752 = Blob;
 type Internal__283199666<K, V> =
@@ -70,22 +70,9 @@ type Map__603270868<K, V> =
   {var root : Node__204828119<K, V>; var size : Nat__227979830};
 type Nat__227979830 = Nat__920180692;
 type Nat__920180692 = Nat;
-type NewActor__220072593 =
-  {
-    artwork : Map__230067015<Nat, Artwork__721564639>;
-    artworkHashes : Map__230067015<Blob, Blob>;
-    blocks : Map__230067015<Nat, Value__861660870>;
-    certStore : Store__398375314;
-    collectionApprovals : Map__230067015<Principal, [Approval__739454996]>;
-    counters :
-      {var blockCount : Nat; var lastBlockHash : ?Blob; var nextId : Nat};
-    mintKeys : Map__230067015<Text, Nat>;
-    mintRecipients : Map__230067015<Text, {amount : Nat; to : Principal}>;
-    silhouettes : Map__230067015<Blob, Blob>;
-    tokenApprovals : Map__230067015<Nat, [Approval__739454996]>;
-    tokens : Map__230067015<Nat, Token__297569429>
-  };
-type NewActor__273063467 =
+type NewActor__548802306 =
+  {mintRecipients : Map__230067015<Text, {tier : Nat; to : Principal}>};
+type NewActor__711098318 =
   {
     saleDeliveries :
       Map__230067015<Nat,
@@ -98,29 +85,42 @@ type NewActor__273063467 =
                       }>;
     saleLocks : Map__230067015<Nat, {listingId : Nat; seller : Principal}>
   };
-type NewActor__486988 =
-  {mintRecipients : Map__230067015<Text, {tier : Nat; to : Principal}>};
-type NftRecord__1007593653 =
+type NewActor__853353195 =
+  {
+    artwork : Map__230067015<Nat, Artwork__656494916>;
+    artworkHashes : Map__230067015<Blob, Blob>;
+    blocks : Map__230067015<Nat, Value__954403513>;
+    certStore : Store__398375314;
+    collectionApprovals : Map__230067015<Principal, [Approval__64484402]>;
+    counters :
+      {var blockCount : Nat; var lastBlockHash : ?Blob; var nextId : Nat};
+    mintKeys : Map__230067015<Text, Nat>;
+    mintRecipients : Map__230067015<Text, {amount : Nat; to : Principal}>;
+    silhouettes : Map__230067015<Blob, Blob>;
+    tokenApprovals : Map__230067015<Nat, [Approval__64484402]>;
+    tokens : Map__230067015<Nat, Token__627305971>
+  };
+type NftRecord__1055896447 =
   {
     createdAt : Int;
     id : Nat;
     var owner : Principal;
     paymentId : Text;
-    traits : BonsaiTraits__346693618
+    traits : BonsaiTraits__284726926
   };
 type Node__204828119<K, V> =
   {#internal : Internal__283199666<K, V>; #leaf : Leaf__598469445<K, V>};
 type OT__22147864 = ?T__321646963;
-type OldActor__493289942 =
+type OldActor__365663035 =
   {mintRecipients : Map__230067015<Text, {amount : Nat; to : Principal}>};
-type OldActor__556294753 = {};
-type OldActor__709598930 = {};
-type Pad__1061117395 = {center : Point__488499537; rx : Int; ry : Int};
-type Point__488499537 = {x : Int; y : Int};
-type Point__960723337 = {x : Int; y : Int};
+type OldActor__444622625 = {};
+type OldActor__627787139 = {};
+type Pad__342747429 = {center : Point__946782039; rx : Int; ry : Int};
+type Point__1065899498 = {x : Int; y : Int};
+type Point__946782039 = {x : Int; y : Int};
 type Prefix__515036283 = [Nat8];
 type Prefix__846339658 = [Nat8];
-type SaleDelivery__878059095 =
+type SaleDelivery__886387017 =
   {
     block : Nat;
     buyer : Principal;
@@ -128,9 +128,9 @@ type SaleDelivery__878059095 =
     seller : Principal;
     tokenId : Nat
   };
-type SaleLock__236848770 = {listingId : Nat; seller : Principal};
-type Segment__22677209 =
-  {end : Point__488499537; start : Point__488499537; width : Int};
+type SaleLock__727885808 = {listingId : Nat; seller : Principal};
+type Segment__342024592 =
+  {end : Point__946782039; start : Point__946782039; width : Int};
 type Store__398375314 = {var tree : Tree__761691833};
 type T__321646963 =
   {
@@ -151,15 +151,15 @@ type T__321646963 =
         tree_hash : Hash__513986752
       }
   };
-type Token__297569429 =
+type Token__627305971 =
   {
     createdAt : Int;
     id : Nat;
     var owner : Principal;
     paymentId : Text;
-    traits : Traits__969076043
+    traits : Traits__596820765
   };
-type Traits__969076043 =
+type Traits__596820765 =
   {
     branchCount : Nat8;
     ground : Nat8;
@@ -177,46 +177,46 @@ type Traits__969076043 =
   };
 type Tree__761691833 = LabeledTree__820607763;
 type Value__644190127 = Blob;
-type Value__756415457 =
+type Value__875073709 =
   {
-    #Array : [Value__756415457];
+    #Array : [Value__875073709];
     #Blob : Blob;
     #Int : Int;
-    #Map : [(Text, Value__756415457)];
+    #Map : [(Text, Value__875073709)];
     #Nat : Nat;
     #Text : Text
   };
-type Value__861660870 =
+type Value__954403513 =
   {
-    #Array : [Value__861660870];
+    #Array : [Value__954403513];
     #Blob : Blob;
     #Int : Int;
-    #Map : [(Text, Value__861660870)];
+    #Map : [(Text, Value__954403513)];
     #Nat : Nat;
     #Text : Text
   };
 {
-  "20261021_134000" : (_old : OldActor__556294753) -> NewActor__220072593;
-  "20261022_150000" : (old : OldActor__493289942) -> NewActor__486988;
-  "20261028_090000" : (_old : OldActor__709598930) -> NewActor__273063467
+  "20261021_134000" : (_old : OldActor__627787139) -> NewActor__853353195;
+  "20261022_150000" : (old : OldActor__365663035) -> NewActor__548802306;
+  "20261028_090000" : (_old : OldActor__444622625) -> NewActor__711098318
 }
 actor  {
   stable artwork :
     {
-      var root : Node__204828119<Nat, Artwork__311224520>;
+      var root : Node__204828119<Nat, Artwork__913915965>;
       var size : Nat__227979830
     };
   stable artworkHashes :
     {var root : Node__204828119<Blob, Blob>; var size : Nat__227979830};
   stable blocks :
     {
-      var root : Node__204828119<Nat, Value__756415457>;
+      var root : Node__204828119<Nat, Value__875073709>;
       var size : Nat__227979830
     };
   stable certStore : {var tree : Tree__761691833};
   stable collectionApprovals :
     {
-      var root : Node__204828119<Principal, [ApprovalRecord__99589293]>;
+      var root : Node__204828119<Principal, [ApprovalRecord__358672803]>;
       var size : Nat__227979830
     };
   stable counters :
@@ -230,24 +230,24 @@ actor  {
     };
   stable saleDeliveries :
     {
-      var root : Node__204828119<Nat, SaleDelivery__878059095>;
+      var root : Node__204828119<Nat, SaleDelivery__886387017>;
       var size : Nat__227979830
     };
   stable saleLocks :
     {
-      var root : Node__204828119<Nat, SaleLock__236848770>;
+      var root : Node__204828119<Nat, SaleLock__727885808>;
       var size : Nat__227979830
     };
   stable silhouettes :
     {var root : Node__204828119<Blob, Blob>; var size : Nat__227979830};
   stable tokenApprovals :
     {
-      var root : Node__204828119<Nat, [ApprovalRecord__99589293]>;
+      var root : Node__204828119<Nat, [ApprovalRecord__358672803]>;
       var size : Nat__227979830
     };
   stable tokens :
     {
-      var root : Node__204828119<Nat, NftRecord__1007593653>;
+      var root : Node__204828119<Nat, NftRecord__1055896447>;
       var size : Nat__227979830
     }
 };
