@@ -108,7 +108,8 @@ mixin (state : Types.State, mock : Bool, self : Principal, captureReference : Ty
     let tries = Nat.min(p.attempts + 1, 10);
     save({ p with
       updatedAt = Time.now(); attempts = tries; lastError = ?message;
-      nextCheck = Time.now() + (30 * (2 ** tries) : Nat) * 1_000_000_000;
+      // Exponential backoff, capped at 5 minutes so a transient failure doesn't leave an invoice unchecked for hours.
+      nextCheck = Time.now() + Nat.min(30 * (2 ** tries), 300) * 1_000_000_000;
     });
     Debug.print("purchase " # id # ": " # message);
   };

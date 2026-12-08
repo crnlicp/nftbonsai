@@ -131,8 +131,18 @@ export function Mint() {
     const tick = async (): Promise<number> => {
       try {
         const actor = await backendActor(identity);
-        const [list, info] = await Promise.all([actor.getMyPurchases(), infoLoaded ? null : actor.paymentInfo()]);
+        const [first, info] = await Promise.all([actor.getMyPurchases(), infoLoaded ? null : actor.paymentInfo()]);
+        let list = first;
         if (cancelled) return 30_000;
+        // The canister's background check can stall on mainnet; while the page is open, ask for a fresh
+        // Paw status every 20 s so an expired or paid checkout shows up (and unblocks) without a manual click.
+        const stale = first.filter((p) => p.method === Method.paw && ["awaiting", "paid", "minting"].includes(p.fulfillment)
+          && Date.now() >= Number(p.updatedAt / 1_000_000n) + 20_000);
+        if (stale.length) {
+          await Promise.all(stale.map((p) => actor.refreshPurchase(p.id).catch(() => undefined)));
+          if (cancelled) return 30_000;
+          list = await actor.getMyPurchases();
+        }
         setPurchases(list);
         const awaiting = readAwaiting(principal);
         const ready = list.filter((p) => p.nftId !== undefined && awaiting.has(p.id));
