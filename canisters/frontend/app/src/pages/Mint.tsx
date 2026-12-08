@@ -139,7 +139,8 @@ export function Mint() {
         const stale = first.filter((p) => p.method === Method.paw && ["awaiting", "paid", "minting"].includes(p.fulfillment)
           && Date.now() >= Number(p.updatedAt / 1_000_000n) + 20_000);
         if (stale.length) {
-          await Promise.all(stale.map((p) => actor.refreshPurchase(p.id).catch(() => undefined)));
+          // One at a time: each check holds a large cycle deposit in the canister while it runs.
+          for (const p of stale) await actor.refreshPurchase(p.id).catch(() => undefined);
           if (cancelled) return 30_000;
           list = await actor.getMyPurchases();
         }
