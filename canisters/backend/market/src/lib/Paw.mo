@@ -96,6 +96,8 @@ module {
       ("accepted_coins", Json.arr([Json.str(asset)])),
       ("underpay_tolerance", Json.int(0)),
       ("permanent_address", Json.bool(false)),
+      // Seconds; Paw's default is 3600. Ten minutes keeps abandoned checkouts short.
+      ("ttl", Json.int(600)),
       ("extra", Json.str(intent)),
       ("title", Json.str("ICPBonsai")),
       ("on_paid_url", if (redirect == "") Json.nullable() else Json.str(redirect # "/mint")),

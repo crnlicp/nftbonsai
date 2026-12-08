@@ -244,8 +244,11 @@ mixin (state : Types.State, mock : Bool, self : Principal, captureReference : Ty
         case (?text) #ok(text);
         case null #err("Paw returned non-UTF8 data");
       };
-    } catch (_) {
+    } catch (e) {
+      // The system reject text (e.g. no consensus, timeout, size limit) carries no request headers, so the key stays private.
       // Never log the upstream request or error body: checkout credentials and keys are sensitive.
+      let message = Error.message(e);
+      Debug.print("Paw outcall to " # (if (path.startsWith(#text "invoices?")) "invoices list" else path) # " rejected (" # debug_show (Error.code(e)) # "): " # (if (message.size() > 300) "<long message>" else message));
       #err("Paw outcall failed; outcome may be unknown. Reconciliation is required.");
     };
   };

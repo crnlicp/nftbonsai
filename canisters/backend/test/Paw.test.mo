@@ -35,6 +35,7 @@ assert Paw.text(parsedBody, "billing_type") == ?"STATIC";
 assert Paw.text(parsedBody, "amount") == ?"50.00";
 assert Paw.text(parsedBody, "asset") == ?"usdc_eth";
 assert Paw.text(parsedBody, "on_paid_url") == ?"https://example.test/mint";
+assert Paw.decimal(parsedBody, "ttl") == ?600;
 let #ok escaped = Json.parse("{\"message\":\"quoted \\\"string\\\"\",\"amount\":\"50.00\"}") else { assert false; loop {} };
 assert Paw.text(escaped, "message") == ?"quoted \"string\"";
 assert Paw.decimal(escaped, "amount") == ?50;

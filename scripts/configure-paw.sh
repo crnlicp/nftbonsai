@@ -7,7 +7,7 @@
 #   scripts/configure-paw.sh sandbox    # local sandbox env: sk_sandbox_ key, bonsai-sandbox
 #
 # Overrides: ICP_IDENTITY, ICP_IDENTITY_PASSWORD_FILE (default ~/.identity-pw on ic),
-# PAW_ASSET (default usdc_bsc), PAW_ORIGIN (default https://icpbonsai.app on ic).
+# PAW_ASSET (default usdc_eth: the only asset Paw offers "Pay by card" on), PAW_ORIGIN (default https://icpbonsai.app on ic).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ICP="$PWD/canisters/backend/node_modules/.bin/icp"
@@ -29,7 +29,7 @@ case "$env" in
     ;;
   *) echo "usage: $0 [ic|sandbox]" >&2; exit 2 ;;
 esac
-asset="${PAW_ASSET:-usdc_bsc}"
+asset="${PAW_ASSET:-usdc_eth}"
 auth=(--identity "$identity")
 [[ -n "$pwfile" && -f "$pwfile" ]] && auth+=(--identity-password-file "$pwfile")
 
