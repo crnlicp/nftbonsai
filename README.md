@@ -754,6 +754,12 @@ committed configuration value. A current backend controller calls
 `configurePaw(key, asset, redirectOrigin, sandbox)`. The original deployer is
 a controller unless controllers have subsequently changed.
 
+**Shortcut:** `npm run paw:configure` (mainnet: `prod-identity`, password from
+`~/.identity-pw`, asset `usdc_bsc`, origin `https://icpbonsai.app`) or
+`npm run paw:configure:sandbox` (local sandbox, `bonsai-sandbox`) wraps the procedure below
+in [scripts/configure-paw.sh](scripts/configure-paw.sh); override with `PAW_ASSET`,
+`PAW_ORIGIN`, `ICP_IDENTITY`, `ICP_IDENTITY_PASSWORD_FILE`.
+
 The following Bash subshell uses Python 3's hidden prompt and a temporary
 owner-only file. The key is not placed in command-line arguments or shell
 history. Run on a trusted operator machine without session recording or debug

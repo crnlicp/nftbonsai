@@ -103,7 +103,8 @@ module {
     ]), null);
   };
   public func validUrl(url : Text) : Bool {
-    url.startsWith(#text "https://pay.pawpayments.com/checkout/") and url.size() <= 500;
+    // Paw documents https://pawpayments.com/checkout/<uuid>; pay. is kept for older links.
+    (url.startsWith(#text "https://pawpayments.com/checkout/") or url.startsWith(#text "https://pay.pawpayments.com/checkout/")) and url.size() <= 500;
   };
   public func environmentMatches(invoice : Invoice, sandbox : Bool) : Bool {
     // Paw documents key-routed environments; only webhooks guarantee this marker.

@@ -32,6 +32,7 @@ icpbonsai.app. Operations, deployment and design detail: [README.md](README.md).
 - `npm run deploy:local`: network on the first free port from 8000, deploy as
   `anonymous` (or `$ICP_IDENTITY`), URLs in `docs/local-urls.md` (never hard-code the port)
 - `npm run deploy:sandbox`: same on the local network, `sandbox` env (real Paw sandbox, `bonsai-sandbox` identity)
+- `npm run paw:configure` (mainnet) / `paw:configure:sandbox`: hidden-prompt Paw key setup
 - `npm run network:start|stop|status`, `npm run payment:info` (`ICP_ENV=sandbox` for local)
 - `npm run test:e2e` (+ `:auth`, `:collection`), `test:paw|market|tiers|art`, `deploy:ic`, `sync:ic`
 - `npm run dev`: Vite dev server on :5173 against the local network

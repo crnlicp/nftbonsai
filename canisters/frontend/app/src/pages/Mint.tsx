@@ -265,6 +265,8 @@ export function Mint() {
       setPurchases((list) => [result.ok, ...list.filter((p) => p.id !== result.ok.id)]);
       setSelected(result.ok.id);
       setGrowingId(result.ok.nftId === undefined ? null : result.ok.id);
+      // Same-tab redirect: a popup opened after an await is blocked; Paw returns to /mint when done.
+      if (payWith === "card" && result.ok.checkoutUrl) window.location.assign(result.ok.checkoutUrl);
     } catch (e) { setError(message(e)); }
     finally {
       setBusy(false);

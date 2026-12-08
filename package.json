@@ -29,6 +29,8 @@
     "deploy:ic": "canisters/backend/node_modules/.bin/icp deploy -e ic --identity ${ICP_IDENTITY:-prod-identity}",
     "sync:ic": "cd canisters/frontend && corepack pnpm run build && cd ../.. && canisters/backend/node_modules/.bin/icp sync app -e ic --identity ${ICP_IDENTITY:-prod-identity}",
     "payment:info": "canisters/backend/node_modules/.bin/icp canister call market paymentInfo '()' -e ${ICP_ENV:-ic} --query --identity anonymous",
+    "paw:configure": "scripts/configure-paw.sh",
+    "paw:configure:sandbox": "scripts/configure-paw.sh sandbox",
     "samples:landing": "npm --prefix canisters/backend run samples:landing"
   }
 }
